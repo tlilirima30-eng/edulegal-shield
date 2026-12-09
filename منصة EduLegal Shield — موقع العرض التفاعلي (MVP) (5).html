@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduLegal Shield — درع العدالة التعليمية</title>
+  <!-- Google Fonts: Cairo & Tajawal for clear Arabic RTL typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#163859',
+              900: '#0F2942',
+              950: '#091A2B',
+            },
+            teal: {
+              600: '#0D9488',
+              700: '#0F766E',
+            },
+            gold: {
+              500: '#F59E0B',
+              600: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F2942;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .tab-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-navy-950/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- ========================================================= -->
+  <!-- RIGHT-HAND NAVIGATION SIDEBAR                             -->
+  <!-- ========================================================= -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-40 h-screen w-72 bg-navy-900 text-white flex flex-col justify-between transition-transform duration-300 translate-x-full lg:translate-x-0 shadow-xl shrink-0">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-600 to-teal-700 flex items-center justify-center shadow-lg border border-white/20 shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-extrabold text-lg leading-tight tracking-wide text-white">EduLegal Shield</h1>
+            <p class="text-xs text-teal-300 font-medium">درع العدالة التعليمية</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10" aria-label="إغلاق القائمة">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Subscription Status Pill -->
+      <div class="px-5 pt-4">
+        <div class="bg-navy-800/90 border border-white/10 rounded-xl p-3 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-slate-300 block">نظام العمل المؤسساتي</span>
+            <span class="text-xs font-bold text-gold-500">اشتراك وربط ذكي (MVP)</span>
+          </div>
+          <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-teal-600/20 text-teal-300 border border-teal-500/30">نشط</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="p-4 space-y-1.5" id="navMenu">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all bg-teal-600 text-white shadow-md cursor-pointer">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>لوحة التحكم</span>
+          </div>
+        </button>
+
+        <button onclick="switchTab('compliance')" data-tab="compliance" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <span>قائمة التدقيق والامتثال</span>
+          </div>
+          <span id="sidebarComplianceBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white/15 text-teal-300">83%</span>
+        </button>
+
+        <button onclick="switchTab('incidents')" data-tab="incidents" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>الحوادث والمسار التأديبي</span>
+          </div>
+          <span id="sidebarIncidentsBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-gold-600/30 text-amber-300">3</span>
+        </button>
+
+        <button onclick="switchTab('consultations')" data-tab="consultations" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
+            </svg>
+            <span>الاستشارات والمساعدة المستعجلة</span>
+          </div>
+          <span id="sidebarConsultBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-white/15 text-white">2</span>
+        </button>
+
+        <button onclick="switchTab('awareness')" data-tab="awareness" class="nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 transition-all cursor-pointer">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>التوعية والوقاية الرقمية</span>
+          </div>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Founders Credit & Profile Trigger -->
+    <div class="p-4 border-t border-white/10 bg-navy-950/60 space-y-2.5">
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-center">
+        <span class="text-[11px] text-teal-300 font-bold block mb-1">مؤسسة ناشئة جامعية — القرار 1275</span>
+        <p class="text-xs font-extrabold text-white" id="sidebarFoundersText">تليلي نريمان &amp; بوصخرية مراد</p>
+        <p class="text-[11px] text-slate-400 mt-0.5" id="sidebarFacultyText">الحقوق والعلوم السياسية</p>
+      </div>
+      <button onclick="openProfileModal()" class="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-teal-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>تعديل بيانات الدخول والمشروع</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- MAIN WORKSPACE                                            -->
+  <!-- ========================================================= -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-navy-900 hover:bg-slate-200 shrink-0" aria-label="فتح القائمة">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="headerInstitutionName" class="text-base sm:text-lg font-extrabold text-navy-900 truncate">مؤسسة تعليمية نموذجية — نسخة تجريبية</h2>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+              حساب تجريبي قابل للتعديل
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate mt-0.5">
+            حاملو المشروع: <strong id="headerFoundersDisplay" class="text-navy-900">تليلي نريمان &amp; بوصخرية مراد</strong>
+            <span id="headerUniversityDisplay" class="hidden sm:inline"> • ملف عرض القرار 1275</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Edit Profile / Institution Button -->
+        <button onclick="openProfileModal()" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-200 text-xs font-bold transition cursor-pointer">
+          <svg class="w-4 h-4 text-teal-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span>بياناتي والمؤسسة</span>
+        </button>
+
+        <!-- Urgent Legal Assistance Button -->
+        <button onclick="openEmergencyModal()" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-l from-amber-600 to-gold-600 hover:from-amber-700 hover:to-amber-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer">
+          <svg class="w-4 h-4 animate-pulse shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <span class="hidden sm:inline">المساعدة القانونية المستعجلة</span>
+          <span class="sm:hidden">مساعدة مستعجلة</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+      <!-- ========================================================= -->
+      <!-- 1. DASHBOARD (لوحة التحكم)                               -->
+      <!-- ========================================================= -->
+      <section id="tab-dashboard" class="tab-view tab-fade space-y-6">
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-l from-navy-900 via-navy-800 to-teal-700 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-teal-200 text-xs font-bold">EduLegal Shield • نسخة تجريبية تفاعلية</span>
+              <span class="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-amber-200 border border-amber-400/30 text-xs font-bold" id="bannerInstitutionBadge">مؤسسة تعليمية نموذجية — نسخة تجريبية</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold">المُرافق القانوني الرقمي والمؤسساتي للمؤسسات التعليمية</h3>
+            <p class="text-sm text-slate-200 max-w-2xl">
+              منصة تعمل بنظام الاشتراك والربط الذكي لتعزيز الوقاية القانونية، ضبط الإجراءات التأديبية، وربط المؤسسات التعليمية وجمعيات الأولياء بالمتخصصين.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <button onclick="switchTab('incidents')" class="px-4 py-2.5 rounded-xl bg-white text-navy-900 hover:bg-slate-100 text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
+              + تسجيل حادث / إشكال
+            </button>
+            <button onclick="switchTab('consultations')" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white border border-white/20 text-xs sm:text-sm font-bold transition cursor-pointer">
+              حجز استشارة قانونية
+            </button>
+          </div>
+        </div>
+
+        <!-- Live KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1: Compliance Score -->
+          <div onclick="switchTab('compliance')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-500 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500">نسبة الامتثال القانوني</p>
+                <p id="kpiComplianceScore" class="text-3xl font-extrabold text-navy-900 mt-1">83%</p>
+                <span id="kpiComplianceLabel" class="inline-block mt-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">مستوى جيد — قابل للتحسين</span>
+              </div>
+              <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
+                <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+                  <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                  <path id="kpiComplianceRing" class="text-teal-600 transition-all duration-500" stroke-dasharray="83, 100" stroke-width="3.5" stroke-linecap="round" stroke-currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                </svg>
+                <span class="absolute text-xs font-extrabold text-navy-900" id="kpiRingText">83%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Active Incidents -->
+          <div onclick="switchTab('incidents')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-gold-600 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500">الحوادث والملفات النشطة</p>
+                <p id="kpiActiveIncidents" class="text-3xl font-extrabold text-navy-900 mt-1">3</p>
+                <span class="inline-block mt-1.5 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">قيد المتابعة الإجرائية</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-gold-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Scheduled Consultations -->
+          <div onclick="switchTab('consultations')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-navy-800 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500">الاستشارات المبرمجة</p>
+                <p id="kpiConsultationsCount" class="text-3xl font-extrabold text-navy-900 mt-1">2</p>
+                <span class="inline-block mt-1.5 text-xs font-bold text-navy-800 bg-slate-100 px-2 py-0.5 rounded-md">ربط ذكي مع مختصين</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-navy-900/10 text-navy-900 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 4: Preventive Modules -->
+          <div onclick="switchTab('awareness')" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs hover:border-teal-600 transition cursor-pointer">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500">الدورات الوقائية المكتملة</p>
+                <p id="kpiAwarenessCount" class="text-3xl font-extrabold text-navy-900 mt-1">12</p>
+                <span class="inline-block mt-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md">توعية التلاميذ والطاقم</span>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Grid: Disciplinary Workflow Tracker + Upcoming Consultations -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="text-base font-extrabold text-navy-900">متابعة المسار الإجرائي والتأديبي النشط</h4>
+                  <p class="text-xs text-slate-500">تبليغ ومعاينة أولية ← دراسة وتكييف قانوني ← انعقاد المجلس التأديبي ← إغلاق وأرشفة</p>
+                </div>
+                <button onclick="switchTab('incidents')" class="text-xs font-bold text-teal-700 hover:underline cursor-pointer">إدارة الملفات &larr;</button>
+              </div>
+
+              <div id="dashboardFeaturedIncident" class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div id="dashboardComplianceAlert" class="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-600 shrink-0"></span>
+                <p class="text-xs font-semibold text-amber-900" id="dashboardAlertText">يوجد 3 بنود في قائمة التدقيق تحتاج إلى استكمال لضمان الامتثال الكامل.</p>
+              </div>
+              <button onclick="switchTab('compliance')" class="px-3 py-1.5 rounded-lg bg-gold-600 text-white text-xs font-bold shrink-0 hover:bg-amber-700 cursor-pointer">مراجعة الآن</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h4 class="text-base font-extrabold text-navy-900">المواعيد الاستشارية القادمة</h4>
+                <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-teal-50 text-teal-700">ربط ذكي</span>
+              </div>
+              <div id="dashboardConsultationsList" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <button onclick="switchTab('consultations')" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>+ حجز موعد مع مستشار قانوني</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 2. COMPLIANCE CHECKLIST (قائمة التدقيق والامتثال)       -->
+      <!-- ========================================================= -->
+      <section id="tab-compliance" class="tab-view tab-fade hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-navy-900">قائمة التدقيق القانوني والإجرائي الوقائي (12 بنداً)</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">قيّموا جاهزية المؤسسة عبر 4 محاور أساسية؛ يتم تحديث نسبة الامتثال والتوصيات القانونية فوراً.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 px-5 py-3 rounded-2xl shrink-0">
+            <div class="text-right">
+              <span class="text-xs text-slate-500 block font-semibold">نسبة الامتثال الحالية</span>
+              <span id="checklistTotalScore" class="text-2xl font-extrabold text-teal-700">83%</span>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div class="text-right text-xs space-y-0.5">
+              <p class="text-teal-700 font-bold" id="countCompliant">مطابق: 9</p>
+              <p class="text-amber-600 font-bold" id="countPartial">جزئي: 2</p>
+              <p class="text-rose-600 font-bold" id="countNonCompliant">غير مطابق: 1</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="complianceCategoriesContainer" class="space-y-6">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 3. INCIDENTS & WORKFLOW (الحوادث والمسار التأديبي)        -->
+      <!-- ========================================================= -->
+      <section id="tab-incidents" class="tab-view tab-fade hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Log New Incident Form -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs h-fit">
+            <div class="flex items-center gap-2.5 mb-4">
+              <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-extrabold">+</div>
+              <div>
+                <h3 class="text-base font-extrabold text-navy-900">تسجيل حادث أو إشكال جديد</h3>
+                <p class="text-xs text-slate-500">يولّد المسار التأديبي والوثائق الإجرائية المطلوبة</p>
+              </div>
+            </div>
+
+            <form id="newIncidentForm" onsubmit="handleAddIncident(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">نوع الحادث / الإشكال</label>
+                <select id="incidentType" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none">
+                  <option value="شجار مدرسي">شجار مدرسي داخل المؤسسة</option>
+                  <option value="تنمر إلكتروني">تنمر إلكتروني أو تشهير رقمي</option>
+                  <option value="حادث بدني">حادث بدني أثناء النشاط التربوي</option>
+                  <option value="مخالفة النظام الداخلي">مخالفة جسيمة للنظام الداخلي</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">الأطراف المعنية</label>
+                <input id="incidentParties" type="text" required placeholder="مثال: تلميذان + ولي الأمر" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">درجة الاستعجال</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="incidentUrgency" value="عادي" class="peer sr-only" />
+                    <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-slate-800 peer-checked:text-white peer-checked:border-slate-800 transition">عادي</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="incidentUrgency" value="متوسط" checked class="peer sr-only" />
+                    <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-teal-600 peer-checked:text-white peer-checked:border-teal-600 transition">متوسط</div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="incidentUrgency" value="مستعجل" class="peer sr-only" />
+                    <div class="text-center py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">مستعجل</div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">وصف الوقائع والإجراءات الأولية</label>
+                <textarea id="incidentDesc" rows="3" required placeholder="اذكر باختصار زمان ومكان الحادث وما تم اتخاذه..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-extrabold shadow-sm transition cursor-pointer">
+                فتح ملف وتوليد المسار التأديبي
+              </button>
+            </form>
+          </div>
+
+          <!-- Incidents List & 4-Stage Workflow -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-extrabold text-navy-900">الملفات والمسارات التأديبية الجارية</h3>
+              <span class="text-xs font-bold text-slate-500">4 مراحل: معاينة ← دراسة ← مجلس ← أرشفة</span>
+            </div>
+            <div id="incidentsListContainer" class="space-y-4">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 4. CONSULTATIONS & URGENT HELP (الاستشارات والمساعدة المستعجلة)-->
+      <!-- ========================================================= -->
+      <section id="tab-consultations" class="tab-view tab-fade hidden space-y-6">
+        <!-- Ethical & Regulatory Notice -->
+        <div class="bg-navy-900 text-white rounded-2xl p-5 flex items-start gap-3.5 shadow-xs">
+          <div class="w-10 h-10 rounded-xl bg-teal-600/30 border border-teal-400/30 text-teal-300 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold text-teal-300">ضوابط الربط الاستشاري والوقائي</h4>
+            <p class="text-xs text-slate-200 mt-1 leading-relaxed">
+              تعمل منصة <strong>EduLegal Shield</strong> كأداة تنظيمية ووقائية لربط المؤسسات التعليمية وجمعيات الأولياء بالمستشارين القانونيين والمحامين المتخصصين في القانون التربوي وحماية الطفولة، في إطار يحترم الضوابط المهنية وأخلاقيات المهنة وسرية المعطيات.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Booking Form -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs h-fit">
+            <h3 class="text-base font-extrabold text-navy-900 mb-1">حجز موعد استشارة أو مرافقة</h3>
+            <p class="text-xs text-slate-500 mb-4">ربط ذكي مع المختص المناسب حسب طبيعة الإشكال</p>
+
+            <form id="consultationForm" onsubmit="handleBookConsultation(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">موضوع الاستشارة</label>
+                <select id="consultTopic" required class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none">
+                  <option value="مراجعة صياغة محضر مجلس تأديبي">مراجعة صياغة محضر مجلس تأديبي</option>
+                  <option value="حادث مدرسي وتحديد المسؤولية">حادث مدرسي وتحديد المسؤولية</option>
+                  <option value="تحديث النظام الداخلي واللوائح">تحديث النظام الداخلي واللوائح</option>
+                  <option value="حماية الطفل والتنمر الرقمي">حماية الطفل والتنمر الإلكتروني</option>
+                  <option value="نزاع إداري أو علاقة عمل">نزاع إداري أو علاقة عمل</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-navy-900 mb-1.5">التاريخ</label>
+                  <input id="consultDate" type="date" required value="2026-12-12" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 focus:border-teal-600 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-navy-900 mb-1.5">التوقيت</label>
+                  <input id="consultTime" type="time" required value="10:30" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-navy-900 focus:border-teal-600 focus:outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">مستوى الاستعجال</label>
+                <select id="consultUrgency" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-navy-900 focus:border-teal-600 focus:outline-none">
+                  <option value="عادي (خلال 48 ساعة)">عادي (خلال 48 ساعة)</option>
+                  <option value="مستعجل (خلال 24 ساعة)">مستعجل (خلال 24 ساعة)</option>
+                  <option value="طارئ (مرافقة فورية)">طارئ (مرافقة فورية)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1.5">ملخص الحالة</label>
+                <textarea id="consultNotes" rows="3" required placeholder="اشرح الإشكال الإجرائي أو القانوني المطلوب..." class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none"></textarea>
+              </div>
+
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-extrabold shadow-sm transition cursor-pointer">
+                تأكيد حجز الاستشارة
+              </button>
+            </form>
+          </div>
+
+          <!-- Scheduled Consultations & Emergency Guide Trigger -->
+          <div class="lg:col-span-2 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <div class="flex items-center justify-between gap-2 mb-4 flex-wrap">
+                <h3 class="text-base font-extrabold text-navy-900">الاستشارات المبرمجة</h3>
+                <button onclick="openEmergencyModal()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold transition cursor-pointer">
+                  عرض خطوات المساعدة المستعجلة
+                </button>
+              </div>
+              <div id="consultationsFullList" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+              <h3 class="text-base font-extrabold text-navy-900 mb-1">شبكة المستشارين المتخصصين</h3>
+              <p class="text-xs text-slate-500 mb-4">كفاءات متخصصة في القانون التربوي، حماية القُصّر، والانضباط المدرسي</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="border border-slate-200 rounded-xl p-4 flex items-center gap-3 bg-slate-50/70">
+                  <div class="w-11 h-11 rounded-full bg-navy-900 text-white font-bold text-sm flex items-center justify-center shrink-0">أ. س</div>
+                  <div>
+                    <p class="text-sm font-extrabold text-navy-900">الأستاذة سارة بن علي</p>
+                    <p class="text-xs text-teal-700 font-semibold">مختصة في القانون التربوي وحماية الطفل</p>
+                  </div>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-4 flex items-center gap-3 bg-slate-50/70">
+                  <div class="w-11 h-11 rounded-full bg-teal-700 text-white font-bold text-sm flex items-center justify-center shrink-0">أ. ك</div>
+                  <div>
+                    <p class="text-sm font-extrabold text-navy-900">الأستاذ كريم منصوري</p>
+                    <p class="text-xs text-teal-700 font-semibold">مستشار في الإجراءات التأديبية والإدارية</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- 5. AWARENESS & PREVENTION (التوعية والوقاية الرقمية)       -->
+      <!-- ========================================================= -->
+      <section id="tab-awareness" class="tab-view tab-fade hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">التربية القانونية والوقاية المبكرة</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-navy-900 mt-2">التوعية والوقاية الرقمية للتلاميذ والطاقم التربوي</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">كبسولات توعوية وسيناريوهات تطبيقية لتعزيز الوعي بالحقوق والواجبات والسلامة الرقمية.</p>
+          </div>
+          <div class="bg-navy-900 text-white px-4 py-3 rounded-2xl text-center shrink-0">
+            <span class="text-xs text-teal-300 block">الدورات المكتملة</span>
+            <span id="awarenessBadgeBig" class="text-2xl font-extrabold">12</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" id="awarenessModulesGrid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h4 class="text-base font-extrabold text-navy-900">تمرين سيناريو سريع (الوقاية والتصرف القانوني السليم)</h4>
+              <p class="text-xs text-slate-500">جرّب الإجابة لاختبار وضوح الإجراء الوقائي في الوسط التربوي</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-gold-600 border border-amber-200">محاكاة تفاعلية</span>
+          </div>
+          <div id="quizContainer" class="bg-slate-50 border border-slate-200 rounded-xl p-5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: ONBOARDING / PROFILE & INSTITUTION EDITOR        -->
+  <!-- ========================================================= -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/65 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden tab-fade">
+      <div class="bg-navy-900 px-6 py-4 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] text-teal-300 font-bold block">تخصيص عرض المشروع والهوية المؤسساتية</span>
+          <h3 class="text-base sm:text-lg font-extrabold">بيانات حاملي المشروع والمؤسسة التعليمية</h3>
+        </div>
+        <button onclick="closeProfileModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white cursor-pointer" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="profileForm" onsubmit="handleSaveProfile(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1.5">اسم حامل المشروع (العضو الأول)</label>
+            <input id="inputFounder1" type="text" required value="تليلي نريمان" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1.5">اسم الشريك / العضو الثاني</label>
+            <input id="inputFounder2" type="text" required value="بوصخرية مراد" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-navy-900 mb-1.5">الجامعة / الكلية / التخصص</label>
+          <input id="inputUniversity" type="text" required value="كلية الحقوق والعلوم السياسية — إطار القرار 1275" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-navy-900 focus:border-teal-600 focus:bg-white focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-navy-900 mb-1.5">اسم المؤسسة التعليمية في العرض التجريبي</label>
+          <input id="inputInstitution" type="text" required value="مؤسسة تعليمية نموذجية — نسخة تجريبية" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-bold text-teal-800 focus:border-teal-600 focus:bg-white focus:outline-none" />
+          <p class="text-[11px] text-slate-500 mt-1">يمكنك تغييره في أي وقت إلى اسم مؤسسة تجريبية أو إبقاء التسمية النموذجية.</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeProfileModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer">
+            إلغاء
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer">
+            حفظ وتحديث الواجهة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: STEP-BY-STEP URGENT LEGAL ASSISTANCE             -->
+  <!-- ========================================================= -->
+  <div id="emergencyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/65 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden tab-fade">
+      <div class="bg-gradient-to-l from-amber-600 to-gold-600 px-6 py-4 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <h3 class="text-base sm:text-lg font-extrabold">خطوات المساعدة القانونية المستعجلة</h3>
+        </div>
+        <button onclick="closeEmergencyModal()" class="p-1.5 rounded-lg hover:bg-white/20 text-white cursor-pointer" aria-label="إغلاق">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs sm:text-sm text-slate-600 font-medium">
+          عند وقوع حادث طارئ أو خلاف حاد داخل الوسط التعليمي، اتبع هذه الخطوات المنظمة لحماية التلاميذ وتفادي الأخطاء الإجرائية:
+        </p>
+
+        <ol class="space-y-2.5 text-xs sm:text-sm">
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-navy-900 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <strong class="text-navy-900 block">التأمين الصحي والإشعار الفوري للولي:</strong>
+              <span class="text-slate-600">تقديم الإسعافات الأولية أو طلب النجدة فوراً وإعلام ولي أمر التلميذ المعني وتوثيق الإشعار.</span>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-navy-900 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <strong class="text-navy-900 block">تحرير محضر معاينة أولي دقيق:</strong>
+              <span class="text-slate-600">تدوين التاريخ، الساعة، المكان، وصف الوقائع، وأسماء المشرفين والشهود بدقة وموضوعية.</span>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="w-6 h-6 rounded-full bg-navy-900 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <strong class="text-navy-900 block">احترام المسار التأديبي وحق الدفاع:</strong>
+              <span class="text-slate-600">تجنب القرارات التأديبية المتسرعة خارج الآجال والاستدعاءات النظامية وحماية المعطيات الحساسة.</span>
+            </div>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-teal-50 border border-teal-200">
+            <span class="w-6 h-6 rounded-full bg-teal-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <div>
+              <strong class="text-teal-900 block">طلب مرافقة أو استشارة مستعجلة:</strong>
+              <span class="text-teal-800">توجيه الحالة عبر المنصة لمراجعة الإجراءات والصياغات القانونية مع مختصين.</span>
+            </div>
+          </li>
+        </ol>
+
+        <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button onclick="closeEmergencyModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100 cursor-pointer">
+            إغلاق
+          </button>
+          <button onclick="triggerEmergencyDispatch()" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm cursor-pointer">
+            الانتقال لحجز استشارة طارئة
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION STATE & INTERACTIVE LOGIC                     -->
+  <!-- ========================================================= -->
+  <script>
+    // Profile & Institution State (pre-filled with project founders & default demo institution)
+    let profileState = {
+      founder1: 'تليلي نريمان',
+      founder2: 'بوصخرية مراد',
+      university: 'كلية الحقوق والعلوم السياسية — إطار القرار 1275',
+      institution: 'مؤسسة تعليمية نموذجية — نسخة تجريبية'
+    };
+
+    // 12 Compliance Checklist Items across 4 Categories
+    const complianceItems = [
+      {
+        id: 'c1',
+        category: '1. النظام الداخلي والتنظيم الإداري',
+        title: 'النظام الداخلي المعتمد والمبلّغ',
+        desc: 'توفر نظام داخلي محيّن ومصادق عليه وفق النصوص التنظيمية السارية ومبلّغ للتلاميذ والأولياء.',
+        status: 'compliant',
+        tip: 'يُنصح بإرفاق ما يثبت اطلاع الأولياء والتلاميذ على النظام الداخلي منذ بداية الموسم الدراسي.'
+      },
+      {
+        id: 'c2',
+        category: '1. النظام الداخلي والتنظيم الإداري',
+        title: 'تحديد الصلاحيات ومسؤوليات الحراسة',
+        desc: 'توزيع واضح وموثق لمسؤوليات المراقبة داخل الأقسام، الساحات، والمطاعم المدرسية.',
+        status: 'compliant',
+        tip: 'ضبط جداول الحراسة والمداومة بوضوح يساعد على تحديد المسؤوليات الإدارية والمدنية بدقة.'
+      },
+      {
+        id: 'c3',
+        category: '1. النظام الداخلي والتنظيم الإداري',
+        title: 'سجل القرارات والتبليغات الرسمية',
+        desc: 'توثيق القرارات الإدارية والتأديبية وتبليغها رسمياً مع إثبات الاستلام والآجال.',
+        status: 'partial',
+        tip: 'تنبيه: غياب إثبات التبليغ أو عدم احترام الآجال قد يعرّض القرار التأديبي للطعن الشكلي.'
+      },
+      {
+        id: 'c4',
+        category: '2. تسيير الحوادث والانضباط المدرسي',
+        title: 'محضر المعاينة الفورية للحوادث',
+        desc: 'تحرير تقرير أولي فوري عند وقوع حادث أو شجار يحدد الزمان، المكان، الأطراف، والشهود.',
+        status: 'compliant',
+        tip: 'الاعتماد على نموذج موحد للمعاينة الفورية يضمن حفظ الوقائع بدقة منذ اللحظة الأولى.'
+      },
+      {
+        id: 'c5',
+        category: '2. تسيير الحوادث والانضباط المدرسي',
+        title: 'آلية إشعار الأولياء والجهات المعنية',
+        desc: 'إعلام الأولياء فوراً عند الحوادث أو المخالفات المؤثرة وتوثيق ساعة وطريقة الإشعار.',
+        status: 'compliant',
+        tip: 'يُستحسن الجمع بين الاتصال الفوري والتوثيق الكتابي المؤرخ للإشعار.'
+      },
+      {
+        id: 'c6',
+        category: '2. تسيير الحوادث والانضباط المدرسي',
+        title: 'احترام المسار التأديبي والآجال القانونية',
+        desc: 'التحقق من مهلة الاستدعاء قبل انعقاد المجلس التأديبي وتمكين التلميذ ووليه من حق الدفاع.',
+        status: 'partial',
+        tip: 'توصية: يجب إخطار ولي الأمر بالمهلة النظامية وبيان الوقائع قبل انعقاد المجلس التأديبي.'
+      },
+      {
+        id: 'c7',
+        category: '3. حماية التلاميذ والسلامة الرقمية',
+        title: 'بروتوكولات حماية الطفل والوقاية من العنف',
+        desc: 'تطبيق إجراءات واضحة للوقاية من العنف المدرسي أو الإهمال داخل الوسط التربوي.',
+        status: 'compliant',
+        tip: 'تفعيل آليات الإصغاء والمتابعة التربوية وتوثيق التدخلات الوقائية.'
+      },
+      {
+        id: 'c8',
+        category: '3. حماية التلاميذ والسلامة الرقمية',
+        title: 'آلية مكافحة التنمر والجرائم الإلكترونية',
+        desc: 'وجود مسار واضح للتبليغ الآمن والتعامل الوقائي مع التنمر أو التشهير الرقمي بين التلاميذ.',
+        status: 'non-compliant',
+        tip: 'ثغرة تستدعي المعالجة: يُنصح بتنظيم ورشة توعية رقمية وتفعيل آلية إبلاغ وقائية واضحة.'
+      },
+      {
+        id: 'c9',
+        category: '3. حماية التلاميذ والسلامة الرقمية',
+        title: 'تراخيص الأنشطة والخروج الميداني',
+        desc: 'توثيق موافقات الأولياء والتراخيص الإدارية والتأمين قبل أي رحلة أو نشاط خارج المؤسسة.',
+        status: 'compliant',
+        tip: 'لا تُنفّذ الأنشطة أو الخرجات الميدانية دون استيفاء التراخيص والموافقات النظامية.'
+      },
+      {
+        id: 'c10',
+        category: '4. حماية المعطيات والتأمين والأرشفة',
+        title: 'سرية ملفات التلاميذ وحماية المعطيات',
+        desc: 'تقييد الوصول للملفات التأديبية والصحية ومنع نشر صور أو معلومات التلاميذ دون إذن.',
+        status: 'compliant',
+        tip: 'احترام سرية المعطيات الشخصية وحصر الاطلاع في الجهات المخوّلة قانوناً.'
+      },
+      {
+        id: 'c11',
+        category: '4. حماية المعطيات والتأمين والأرشفة',
+        title: 'سريان عقود التأمين المدرسي',
+        desc: 'التأكد من تغطية التأمين للمسؤولية المدنية والحوادث المدرسية لكافة التلاميذ والمنشآت.',
+        status: 'compliant',
+        tip: 'متابعة تجديد عقود التأمين بانتظام وتوثيق مراجعها في ملف المؤسسة.'
+      },
+      {
+        id: 'c12',
+        category: '4. حماية المعطيات والتأمين والأرشفة',
+        title: 'الأرشفة المنظمة للتقارير والمحاضر',
+        desc: 'حفظ المحاضر والمراسلات في سجل منظم يسهل الرجوع إليه عند الفحص الإداري أو القضائي.',
+        status: 'compliant',
+        tip: 'الأرشفة المنظمة تحفظ الحقوق وتُسرّع استرجاع الوثائق عند أي متابعة.'
+      }
+    ];
+
+    // 4-Stage Disciplinary & Incident Workflow
+    const workflowStages = [
+      {
+        step: 1,
+        name: 'تبليغ ومعاينة أولية',
+        docs: ['محضر معاينة أولي', 'تدوين شهادات المعاينة', 'إشعار ولي الأمر']
+      },
+      {
+        step: 2,
+        name: 'دراسة وتكييف قانوني',
+        docs: ['مطابقة النظام الداخلي', 'تحديد طبيعة المخالفة', 'استشارة وقائية']
+      },
+      {
+        step: 3,
+        name: 'انعقاد المجلس التأديبي',
+        docs: ['استدعاء رسمي ضمن الآجال', 'ضمان حق الدفاع', 'محضر مداولات المجلس']
+      },
+      {
+        step: 4,
+        name: 'إغلاق وأرشفة',
+        docs: ['تبليغ القرار مع إثبات الاستلام', 'حفظ في الأرشيف المنظم', 'متابعة تربوية']
+      }
+    ];
+
+    let incidentsList = [
+      {
+        id: 'INC-2026-014',
+        type: 'شجار مدرسي',
+        parties: 'تلميذان + ولي الأمر',
+        urgency: 'مستعجل',
+        date: '2026-12-08',
+        stage: 2,
+        desc: 'مشادة بين تلميذين في الساحة خلال الاستراحة، تم التدخل الفوري، الفصل بينهما، وإعلام الأولياء.'
+      },
+      {
+        id: 'INC-2026-013',
+        type: 'تنمر إلكتروني',
+        parties: 'تلميذة + مجموعة تواصل رقمية',
+        urgency: 'متوسط',
+        date: '2026-12-05',
+        stage: 3,
+        desc: 'إشعار حول رسائل وتعليقات مسيئة متبادلة عبر فضاء رقمي، وجارٍ استيفاء الإجراءات التربوية والتنظيمية.'
+      },
+      {
+        id: 'INC-2026-011',
+        type: 'مخالفة النظام الداخلي',
+        parties: 'تلميذ + الإدارة التربوية',
+        urgency: 'عادي',
+        date: '2026-12-01',
+        stage: 4,
+        desc: 'تكرر التأخرات والغيابات غير المبررة وتمت معالجتها وفق المسار النظامي وأرشفتها.'
+      }
+    ];
+
+    let consultationsList = [
+      {
+        id: 'CNS-108',
+        topic: 'مراجعة صياغة محضر مجلس تأديبي',
+        advisor: 'الأستاذ كريم منصوري',
+        date: '2026-12-10',
+        time: '11:00',
+        urgency: 'مستعجل (خلال 24 ساعة)',
+        notes: 'مراجعة سلامة الإجراءات والآجال قبل انعقاد المجلس التأديبي الخاص بالملف INC-2026-013.'
+      },
+      {
+        id: 'CNS-105',
+        topic: 'حماية الطفل والتنمر الرقمي',
+        advisor: 'الأستاذة سارة بن علي',
+        date: '2026-12-14',
+        time: '14:30',
+        urgency: 'عادي (خلال 48 ساعة)',
+        notes: 'تأطير إجراءات الوقاية والتعامل التربوي مع حالات التنمر الرقمي.'
+      }
+    ];
+
+    let completedAwarenessCount = 12;
+    const awarenessModules = [
+      {
+        id: 'aw1',
+        audience: 'للتلاميذ (المتوسط والثانوي)',
+        title: 'السلامة الرقمية والوقاية من التنمر الإلكتروني',
+        desc: 'توعية مبسطة حول المسؤولية القانونية في الفضاء الرقمي، تجنب الإساءة والتشهير، وكيفية طلب المساعدة.',
+        duration: '25 دقيقة • كبسولة تفاعلية',
+        completed: true
+      },
+      {
+        id: 'aw2',
+        audience: 'للأساتذة والإدارة التربوية',
+        title: 'ضوابط المسؤولية والتوثيق الإجرائي',
+        desc: 'توضيح الأسس التنظيمية للحراسة، توثيق الحوادث بدقة، وتفادي الأخطاء الإجرائية في الملفات التأديبية.',
+        duration: '35 دقيقة • دليل تطبيقي',
+        completed: true
+      },
+      {
+        id: 'aw3',
+        audience: 'للتلاميذ والأولياء',
+        title: 'الحقوق والواجبات داخل الوسط التعليمي',
+        desc: 'ترسيخ ثقافة الاحترام المتبادل، معرفة الحقوق والواجبات المدرسية، وتشجيع الحلول الوقائية.',
+        duration: '20 دقيقة • محتوى توعوي',
+        completed: false
+      }
+    ];
+
+    const quizQuestion = {
+      question: 'عند وقوع حادث بدني لتلميذ داخل ساحة المؤسسة، ما الخطوة الأولى الأساسية لتأمين التلميذ وحماية الموقف الإجرائي؟',
+      options: [
+        'الانتظار إلى نهاية اليوم الدراسي لإبلاغ ولي الأمر شفوياً',
+        'تقديم الإسعاف الفوري، إشعار ولي الأمر حالاً، وتحرير محضر معاينة يوثق الزمان والمكان والشهود',
+        'الاكتفاء بملاحظة عامة دون توثيق الأطراف أو ساعة الواقعة'
+      ],
+      correctIndex: 1,
+      explanation: 'الإسعاف الفوري وإشعار الولي وتوثيق الوقائع في محضر معاينة دقيق يحمي التلميذ ويوثق سلامة الإجراء.'
+    };
+    let selectedQuizOption = null;
+
+    // Navigation & Modals
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all bg-teal-600 text-white shadow-md cursor-pointer';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 transition-all cursor-pointer';
+        }
+      });
+
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+        sidebar.classList.add('translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById('sidebar').classList.toggle('translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.toggle('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'warning' ? 'bg-amber-600' : 'bg-navy-900 border-r-4 border-teal-500';
+      toast.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2.5 tab-fade`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-400 shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function openProfileModal() {
+      document.getElementById('inputFounder1').value = profileState.founder1;
+      document.getElementById('inputFounder2').value = profileState.founder2;
+      document.getElementById('inputUniversity').value = profileState.university;
+      document.getElementById('inputInstitution').value = profileState.institution;
+      const modal = document.getElementById('profileModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profileModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveProfile(e) {
+      e.preventDefault();
+      profileState.founder1 = document.getElementById('inputFounder1').value.trim() || 'تليلي نريمان';
+      profileState.founder2 = document.getElementById('inputFounder2').value.trim() || 'بوصخرية مراد';
+      profileState.university = document.getElementById('inputUniversity').value.trim() || 'الحقوق والعلوم السياسية';
+      profileState.institution = document.getElementById('inputInstitution').value.trim() || 'مؤسسة تعليمية نموذجية — نسخة تجريبية';
+
+      applyProfileToUI();
+      closeProfileModal();
+      showToast('تم حفظ بيانات المشروع والمؤسسة وتحديث المنصة');
+    }
+
+    function applyProfileToUI() {
+      const combinedFounders = `${profileState.founder1} & ${profileState.founder2}`;
+      document.getElementById('headerInstitutionName').textContent = profileState.institution;
+      document.getElementById('headerFoundersDisplay').textContent = combinedFounders;
+      document.getElementById('headerUniversityDisplay').textContent = `• ${profileState.university}`;
+      document.getElementById('sidebarFoundersText').textContent = combinedFounders;
+      document.getElementById('sidebarFacultyText').textContent = profileState.university;
+      document.getElementById('bannerInstitutionBadge').textContent = profileState.institution;
+    }
+
+    function openEmergencyModal() {
+      const modal = document.getElementById('emergencyModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEmergencyModal() {
+      const modal = document.getElementById('emergencyModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function triggerEmergencyDispatch() {
+      closeEmergencyModal();
+      switchTab('consultations');
+      document.getElementById('consultUrgency').value = 'طارئ (مرافقة فورية)';
+      document.getElementById('consultNotes').focus();
+      showToast('تم ضبط الاستعجال على (طارئ) — يرجى إدخال ملخص الحالة', 'warning');
+    }
+
+    // Compliance Checklist Logic
+    function calculateComplianceStats() {
+      let earned = 0, compliant = 0, partial = 0, nonCompliant = 0;
+      complianceItems.forEach(item => {
+        if (item.status === 'compliant') { earned += 1; compliant++; }
+        else if (item.status === 'partial') { earned += 0.5; partial++; }
+        else { nonCompliant++; }
+      });
+      return {
+        percentage: Math.round((earned / complianceItems.length) * 100),
+        compliant,
+        partial,
+        nonCompliant
+      };
+    }
+
+    function setComplianceStatus(itemId, newStatus) {
+      const item = complianceItems.find(i => i.id === itemId);
+      if (item) {
+        item.status = newStatus;
+        renderCompliance();
+        updateDashboardKPIs();
+        showToast('تم تحديث بند التدقيق وإعادة احتساب نسبة الامتثال');
+      }
+    }
+
+    function requestGuidanceForItem(title) {
+      switchTab('consultations');
+      document.getElementById('consultNotes').value = `طلب توجيه ومرافقة لاستكمال بند الامتثال: "${title}".`;
+      showToast('تم تجهيز طلب الاستشارة لهذا البند');
+    }
+
+    function renderCompliance() {
+      const container = document.getElementById('complianceCategoriesContainer');
+      const categories = [...new Set(complianceItems.map(i => i.category))];
+
+      container.innerHTML = categories.map(cat => {
+        const items = complianceItems.filter(i => i.category === cat);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+              <h4 class="text-sm sm:text-base font-extrabold text-navy-900">${cat}</h4>
+              <span class="text-xs font-bold text-slate-500">${items.length} بنود</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${items.map(item => {
+                const needsAttention = item.status !== 'compliant';
+                return `
+                  <div class="p-5 transition hover:bg-slate-50/60">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div class="space-y-1 max-w-2xl">
+                        <div class="flex items-center gap-2">
+                          <span class="w-2.5 h-2.5 rounded-full ${item.status === 'compliant' ? 'bg-teal-600' : item.status === 'partial' ? 'bg-gold-600' : 'bg-rose-600'}"></span>
+                          <h5 class="text-sm font-extrabold text-navy-900">${item.title}</h5>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0 self-start lg:self-center">
+                        <button onclick="setComplianceStatus('${item.id}', 'compliant')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${item.status === 'compliant' ? 'bg-teal-600 text-white shadow-xs' : 'text-slate-600 hover:text-navy-900'}">مطابق</button>
+                        <button onclick="setComplianceStatus('${item.id}', 'partial')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${item.status === 'partial' ? 'bg-gold-600 text-white shadow-xs' : 'text-slate-600 hover:text-navy-900'}">جزئي</button>
+                        <button onclick="setComplianceStatus('${item.id}', 'non-compliant')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${item.status === 'non-compliant' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-navy-900'}">غير مطابق</button>
+                      </div>
+                    </div>
+                    ${needsAttention ? `
+                      <div class="mt-3 rounded-xl ${item.status === 'non-compliant' ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-900'} border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <p class="text-xs font-semibold"><strong>توصية قانونية وإجرائية:</strong> ${item.tip}</p>
+                        <button onclick="requestGuidanceForItem('${item.title}')" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-bold shrink-0 hover:bg-navy-800 cursor-pointer">طلب مرافقة</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Incidents & 4-Stage Workflow Logic
+    function handleAddIncident(e) {
+      e.preventDefault();
+      const type = document.getElementById('incidentType').value;
+      const parties = document.getElementById('incidentParties').value.trim();
+      const urgency = document.querySelector('input[name="incidentUrgency"]:checked').value;
+      const desc = document.getElementById('incidentDesc').value.trim();
+
+      const newId = `INC-2026-0${15 + incidentsList.length}`;
+      const today = new Date().toISOString().split('T')[0];
+
+      incidentsList.unshift({ id: newId, type, parties, urgency, date: today, stage: 1, desc });
+      document.getElementById('newIncidentForm').reset();
+      renderIncidents();
+      updateDashboardKPIs();
+      showToast(`تم فتح الملف ${newId} وتفعيل المسار التأديبي`);
+    }
+
+    function advanceIncidentStage(incidentId) {
+      const inc = incidentsList.find(i => i.id === incidentId);
+      if (inc && inc.stage < 4) {
+        inc.stage += 1;
+        renderIncidents();
+        updateDashboardKPIs();
+        const stageObj = workflowStages.find(s => s.step === inc.stage);
+        showToast(`تم الانتقال بالملف ${inc.id} إلى: ${stageObj.name}`);
+      }
+    }
+
+    function getUrgencyBadge(urgency) {
+      if (urgency === 'مستعجل') return 'bg-rose-50 text-rose-700 border-rose-200';
+      if (urgency === 'متوسط') return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function renderIncidents() {
+      const container = document.getElementById('incidentsListContainer');
+      container.innerHTML = incidentsList.map(inc => {
+        const currentStageObj = workflowStages.find(s => s.step === inc.stage);
+        const isCompleted = inc.stage === 4;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-extrabold text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md border border-teal-200">${inc.id}</span>
+                  <h4 class="text-base font-extrabold text-navy-900">${inc.type}</h4>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${getUrgencyBadge(inc.urgency)}">${inc.urgency}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1"><strong>الأطراف:</strong> ${inc.parties} &bull; <strong>التاريخ:</strong> ${inc.date}</p>
+              </div>
+              ${!isCompleted ? `
+                <button onclick="advanceIncidentStage('${inc.id}')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                  إتمام المرحلة والانتقال للتالية &larr;
+                </button>
+              ` : `
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold">✓ مغلق ومؤرشف</span>
+              `}
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-100">${inc.desc}</p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${workflowStages.map(st => {
+                const done = st.step < inc.stage || isCompleted;
+                const active = st.step === inc.stage && !isCompleted;
+                return `
+                  <div class="p-2.5 rounded-xl border text-center transition ${done ? 'bg-teal-50 border-teal-200 text-teal-800' : active ? 'bg-navy-900 border-navy-900 text-white shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-400'}">
+                    <span class="text-[11px] font-extrabold block">المرحلة ${st.step}</span>
+                    <span class="text-xs font-bold block mt-0.5">${st.name}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="rounded-xl bg-navy-900/5 border border-navy-900/10 p-3.5">
+              <p class="text-xs font-extrabold text-navy-900 mb-2">الوثائق المطلوبة في مرحلة (${currentStageObj.name}):</p>
+              <div class="flex flex-wrap gap-2">
+                ${currentStageObj.docs.map(doc => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-navy-900">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                    ${doc}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Consultations Logic
+    function handleBookConsultation(e) {
+      e.preventDefault();
+      const topic = document.getElementById('consultTopic').value;
+      const date = document.getElementById('consultDate').value;
+      const time = document.getElementById('consultTime').value;
+      const urgency = document.getElementById('consultUrgency').value;
+      const notes = document.getElementById('consultNotes').value.trim();
+
+      const advisor = topic.includes('تأديبي') || topic.includes('إداري') ? 'الأستاذ كريم منصوري' : 'الأستاذة سارة بن علي';
+      const newId = `CNS-${109 + consultationsList.length}`;
+
+      consultationsList.unshift({ id: newId, topic, advisor, date, time, urgency, notes });
+      document.getElementById('consultationForm').reset();
+      document.getElementById('consultDate').value = '2026-12-15';
+      document.getElementById('consultTime').value = '10:30';
+
+      renderConsultations();
+      updateDashboardKPIs();
+      showToast(`تم حجز الاستشارة (${newId}) بنجاح`);
+    }
+
+    function renderConsultations() {
+      const fullList = document.getElementById('consultationsFullList');
+      fullList.innerHTML = consultationsList.map(c => `
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-navy-900 bg-white border border-slate-200 px-2 py-0.5 rounded-md">${c.id}</span>
+              <h4 class="text-sm font-extrabold text-navy-900">${c.topic}</h4>
+            </div>
+            <p class="text-xs text-teal-700 font-bold">المستشار: ${c.advisor}</p>
+            <p class="text-xs text-slate-600">${c.notes}</p>
+          </div>
+          <div class="text-right sm:text-left shrink-0 space-y-1">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-navy-900 text-white text-xs font-bold">${c.date} &bull; ${c.time}</span>
+            <span class="block text-[11px] font-bold text-amber-700">${c.urgency}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Awareness & Quick Scenario Exercise
+    function toggleAwarenessModule(id) {
+      const mod = awarenessModules.find(m => m.id === id);
+      if (mod && !mod.completed) {
+        mod.completed = true;
+        completedAwarenessCount++;
+        renderAwareness();
+        updateDashboardKPIs();
+        showToast(`تم توثيق إتمام وحدة: ${mod.title}`);
+      }
+    }
+
+    function renderAwareness() {
+      const grid = document.getElementById('awarenessModulesGrid');
+      grid.innerHTML = awarenessModules.map(mod => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-navy-800">${mod.audience}</span>
+            <h4 class="text-base font-extrabold text-navy-900 mt-2.5">${mod.title}</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${mod.desc}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-500">${mod.duration}</span>
+            ${mod.completed ? `
+              <span class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 text-xs font-extrabold">✓ منجزة</span>
+            ` : `
+              <button onclick="toggleAwarenessModule('${mod.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold cursor-pointer">
+                تشغيل وتوثيق
+              </button>
+            `}
+          </div>
+        </div>
+      `).join('');
+
+      const quizBox = document.getElementById('quizContainer');
+      quizBox.innerHTML = `
+        <p class="text-sm font-extrabold text-navy-900 mb-3">${quizQuestion.question}</p>
+        <div class="space-y-2">
+          ${quizQuestion.options.map((opt, idx) => {
+            let btnClass = 'bg-white border-slate-200 text-navy-900 hover:border-teal-600';
+            if (selectedQuizOption !== null) {
+              if (idx === quizQuestion.correctIndex) btnClass = 'bg-teal-50 border-teal-600 text-teal-900 font-bold';
+              else if (idx === selectedQuizOption) btnClass = 'bg-rose-50 border-rose-500 text-rose-900';
+            }
+            return `<button onclick="selectQuizAnswer(${idx})" class="w-full text-right p-3 rounded-xl border text-xs sm:text-sm transition cursor-pointer ${btnClass}">${opt}</button>`;
+          }).join('')}
+        </div>
+        ${selectedQuizOption !== null ? `
+          <div class="mt-3 p-3 rounded-xl bg-navy-900 text-white text-xs leading-relaxed">
+            <strong class="text-teal-300">التوجيه الإجرائي:</strong> ${quizQuestion.explanation}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function selectQuizAnswer(index) {
+      selectedQuizOption = index;
+      renderAwareness();
+    }
+
+    // Dashboard Sync
+    function updateDashboardKPIs() {
+      const stats = calculateComplianceStats();
+      const activeIncidents = incidentsList.filter(i => i.stage < 4).length;
+
+      document.getElementById('kpiComplianceScore').textContent = `${stats.percentage}%`;
+      document.getElementById('kpiRingText').textContent = `${stats.percentage}%`;
+      document.getElementById('kpiComplianceRing').setAttribute('stroke-dasharray', `${stats.percentage}, 100`);
+      document.getElementById('sidebarComplianceBadge').textContent = `${stats.percentage}%`;
+
+      document.getElementById('checklistTotalScore').textContent = `${stats.percentage}%`;
+      document.getElementById('countCompliant').textContent = `مطابق: ${stats.compliant}`;
+      document.getElementById('countPartial').textContent = `جزئي: ${stats.partial}`;
+      document.getElementById('countNonCompliant').textContent = `غير مطابق: ${stats.nonCompliant}`;
+
+      const labelEl = document.getElementById('kpiComplianceLabel');
+      if (stats.percentage >= 85) {
+        labelEl.textContent = 'امتثال ممتاز ومؤمّن';
+        labelEl.className = 'inline-block mt-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md';
+      } else if (stats.percentage >= 65) {
+        labelEl.textContent = 'مستوى جيد — قابل للتحسين';
+        labelEl.className = 'inline-block mt-1.5 text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md';
+      } else {
+        labelEl.textContent = 'يستدعي معالجة الثغرات';
+        labelEl.className = 'inline-block mt-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md';
+      }
+
+      const gapsCount = stats.partial + stats.nonCompliant;
+      const alertBox = document.getElementById('dashboardComplianceAlert');
+      if (gapsCount > 0) {
+        alertBox.classList.remove('hidden');
+        document.getElementById('dashboardAlertText').textContent = `يوجد ${gapsCount} بنود في قائمة التدقيق تحتاج إلى استكمال لضمان الامتثال الكامل.`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      document.getElementById('kpiActiveIncidents').textContent = activeIncidents;
+      document.getElementById('sidebarIncidentsBadge').textContent = activeIncidents;
+
+      const featured = incidentsList.find(i => i.stage < 4) || incidentsList[0];
+      const featuredBox = document.getElementById('dashboardFeaturedIncident');
+      if (featured) {
+        featuredBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-teal-700 bg-white border border-teal-200 px-2.5 py-0.5 rounded-md">${featured.id}</span>
+              <span class="text-sm font-extrabold text-navy-900">${featured.type}</span>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${getUrgencyBadge(featured.urgency)}">${featured.urgency}</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-4">${featured.desc}</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${workflowStages.map(st => {
+              const done = st.step < featured.stage || featured.stage === 4;
+              const active = st.step === featured.stage && featured.stage < 4;
+              return `
+                <div class="p-2 rounded-xl border text-center ${done ? 'bg-teal-600/10 border-teal-600/30 text-teal-800' : active ? 'bg-navy-900 border-navy-900 text-white' : 'bg-white border-slate-200 text-slate-400'}">
+                  <span class="text-[10px] font-bold block">خطوة ${st.step}</span>
+                  <span class="text-xs font-bold block">${st.name}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      document.getElementById('kpiConsultationsCount').textContent = consultationsList.length;
+      document.getElementById('sidebarConsultBadge').textContent = consultationsList.length;
+
+      document.getElementById('dashboardConsultationsList').innerHTML = consultationsList.slice(0, 2).map(c => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-navy-900">${c.topic}</span>
+          </div>
+          <p class="text-xs text-teal-700 font-semibold">${c.advisor}</p>
+          <p class="text-[11px] text-slate-500 font-bold">${c.date} — الساعة ${c.time}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('kpiAwarenessCount').textContent = completedAwarenessCount;
+      document.getElementById('awarenessBadgeBig').textContent = completedAwarenessCount;
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      applyProfileToUI();
+      renderCompliance();
+      renderIncidents();
+      renderConsultations();
+      renderAwareness();
+      updateDashboardKPIs();
+    });
+  </script>
+</body>
+</html>
